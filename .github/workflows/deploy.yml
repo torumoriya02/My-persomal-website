@@ -36,3 +36,27 @@ jobs:
             aws s3 cp "$file" "s3://toru-moriya-portfolio-f9425ec/$file" --cache-control 'public,max-age=60,s-maxage=86400' --only-show-errors
           done
           aws cloudfront create-invalidation --distribution-id E2CNAM2AWA08U6 --paths '/*'
+      - name: Verify public HTTPS delivery
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.parse import quote
+          import time
+          root = 'https://dgi9o6gr1jidf.cloudfront.net/'
+          for path in sorted(Path('.').iterdir()):
+              if path.suffix.lower() not in {'.jpg','.jpeg','.png','.webp','.mp4','.pdf','.css','.js'} and path.name != 'index.html':
+                  continue
+              url = root if path.name == 'index.html' else root + quote(path.name)
+              for attempt in range(24):
+                  try:
+                      with urlopen(url, timeout=15) as response:
+                          if response.read() == path.read_bytes():
+                              print('Verified', url, flush=True)
+                              break
+                  except OSError as error:
+                      print(error, flush=True)
+                  time.sleep(5)
+              else:
+                  raise SystemExit('Could not verify ' + url)
+          PY
