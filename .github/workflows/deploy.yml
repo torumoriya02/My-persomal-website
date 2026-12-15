@@ -1,0 +1,38 @@
+name: Deploy portfolio to AWS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check site
+        run: |
+          node --check app.js
+          test -s index.html && test -s style.css && test -s resume.pdf
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
+        with:
+          role-to-assume: arn:aws:iam::121835991294:role/ToruPortfolioGitHubDeploy
+          aws-region: us-east-1
+          role-duration-seconds: 900
+      - name: Upload site files and refresh CloudFront
+        run: |
+          set -euo pipefail
+          shopt -s nullglob nocaseglob
+          for file in *.jpg *.jpeg *.png *.webp *.mp4 *.pdf *.css *.js index.html; do
+            test -f "$file" && test ! -L "$file" || exit 1
+            aws s3 cp "$file" "s3://toru-moriya-portfolio-f9425ec/$file" --cache-control 'public,max-age=60,s-maxage=86400' --only-show-errors
+          done
+          aws cloudfront create-invalidation --distribution-id E2CNAM2AWA08U6 --paths '/*'
