@@ -2,7 +2,7 @@
 
 [Live portfolio](https://torumoriya.com/) · [Selected work](https://torumoriya.com/#work) · [Résumé](https://torumoriya.com/resume.pdf)
 
-I study computer science with an emphasis in animation at Brigham Young University. This portfolio brings together my Maya environments, Blender models, Python game, and mobile app. Each project includes a short explanation and a video of the process or the finished app.
+I study computer science with an emphasis in animation at Brigham Young University. This portfolio brings together my Maya environments and props, Blender models, Python game, and mobile app. Each project includes a short explanation and a process video, turntable, or app demo.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open [localhost:8000](http://localhost:8000/) and press Ctrl+C in the terminal w
 | [app.js](app.js) | Project descriptions, gallery filters, slideshow, and hash-based navigation |
 | [resume.pdf](resume.pdf) | Public résumé |
 
-The first four entries in the `projects` array appear in the slideshow and the 3D filter. Later entries appear under Software. Keep project IDs stable so links such as [Moonlit Tower](https://torumoriya.com/#tower) keep working.
+Projects with tool labels starting with `Maya ·` or `Blender ·` appear in the slideshow and the 3D filter. Other projects appear under Software. Omit the process description for a looping render like [Vintage Record Player](https://torumoriya.com/#record-player). Keep project IDs stable so links such as [Moonlit Tower](https://torumoriya.com/#tower) keep working.
 
 Place images and MP4 files in the repository root. Match filename capitalization exactly. When replacing the stylesheet, script, or résumé, update the corresponding `?v=` values in `index.html` to refresh browser caches.
 
