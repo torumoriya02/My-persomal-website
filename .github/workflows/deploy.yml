@@ -33,7 +33,11 @@ jobs:
           shopt -s nullglob nocaseglob
           for file in *.jpg *.jpeg *.png *.webp *.mp4 *.pdf *.css *.js index.html; do
             test -f "$file" && test ! -L "$file" || exit 1
-            aws s3 cp "$file" "s3://toru-moriya-portfolio-f9425ec/$file" --cache-control 'public,max-age=60,s-maxage=86400' --only-show-errors
+            cache='public,max-age=60,s-maxage=86400'
+            if [[ "$file" == index.html ]]; then
+              cache='no-cache,max-age=0,must-revalidate'
+            fi
+            aws s3 cp "$file" "s3://toru-moriya-portfolio-f9425ec/$file" --cache-control "$cache" --only-show-errors
           done
           aws cloudfront create-invalidation --distribution-id E2CNAM2AWA08U6 --paths '/*'
       - name: Verify public HTTPS delivery
